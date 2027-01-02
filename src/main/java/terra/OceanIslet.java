@@ -12,15 +12,29 @@ import net.minecraft.world.level.levelgen.*;
  * reads, so scratch terrain and playable chunks agree in any generation order.
  */
 public final class OceanIslet {
-  private static final int WATERLINE = 62, SHELF_AREA = 2048;
+  private static final int WATERLINE = 62, SHELF_AREA = 2048, OLD_DROP = 48;
+  // A shelf needs a low cap and a continuous band of water around the whole patch.
+  // At least half of the distinct water columns on its rim must form a steep face.
+  private static final int SHELF_DROP = 16, STEEP_DROP = 24, SHELF_TOP = 69;
   // Only extend the survey when every point, including the wet rim, would sit
   // over at least 254 blocks of water. Keep work and memory bounded per worker.
   private static final int DEEP_DROP = 254, MAX_AREA = 8192;
 
-  // The entire rim must be in deep water. Older flat-ocean presets keep their original limits.
-  // Use the shallowest possible dry edge, so the decision is independent of the starting block.
+  // Retain the original cutoff for ice and existing terrain profiles.
   static boolean deepEnough(Strata source, int bed) {
-    return WATERLINE - bed >= (source.refined ? 48 : DEEP_DROP);
+    return WATERLINE - bed >= (source.refined ? OLD_DROP : DEEP_DROP);
+  }
+
+  static boolean shelves(Strata source) {
+    return source.blended && source.options.shelfIslets() && source.options.depth() != 0;
+  }
+
+  static boolean shelfCandidate(Strata source, int bed) {
+    return WATERLINE - bed >= SHELF_DROP && shelves(source);
+  }
+
+  private static boolean eligible(Strata source, int bed) {
+    return deepEnough(source, bed) || shelfCandidate(source, bed);
   }
 
   public static int maxTop(Strata source) {
@@ -79,6 +93,22 @@ public final class OceanIslet {
 
   private OceanIslet() {}
 
+  /** A caveless estimate can put a dry fringe just outside a removed island.
+   * Confirm those low ocean samples against the seeded waterline. A preview
+   * correction alone must never authorize excavation in playable terrain. */
+  public static boolean submergedPreview(
+      NoiseBasedChunkGenerator generator, RandomState random, int x, int z, int estimatedTop) {
+    if (!(generator.getBiomeSource() instanceof Strata source)
+        || !source.flatOceans
+        || estimatedTop < WATERLINE
+        || estimatedTop > maxTop(source)
+        || generator.getSeaLevel() != WATERLINE + 1
+        || !oceanAt(generator, random, x, z)) return false;
+    int bed = HadalOcean.seabed(random.sampler(), x, z, source);
+    return remove(generator, random, source, x, z, estimatedTop, bed)
+        || (shelfCandidate(source, bed) && waterline(generator, random, x, z) < WATERLINE);
+  }
+
   public static boolean remove(
       NoiseBasedChunkGenerator generator,
       RandomState random,
@@ -90,7 +120,7 @@ public final class OceanIslet {
     if (!source.flatOceans
         || top < WATERLINE
         || top > maxTop(source)
-        || !deepEnough(source, bed)
+        || !eligible(source, bed)
         || generator.getSeaLevel() != WATERLINE + 1
         || generator.getBiomeSource() != source) return false;
     var cache = forWorld(generator, random);
@@ -151,7 +181,11 @@ public final class OceanIslet {
     // coast or tall point much sooner. Acceptance still requires the entire rim.
     // Include the starting column too. The cap can only shrink as we discover
     // shallower ground, so the outcome is independent of traversal order.
-    int areaLimit = limit(source, HadalOcean.seabed(climate, x, z, source));
+    int firstBed = HadalOcean.seabed(climate, x, z, source);
+    if (!eligible(source, firstBed)) return false;
+    int areaLimit = limit(source, firstBed);
+    boolean shelf = WATERLINE - firstBed < OLD_DROP;
+    int highest = nativeTop, rim = 0, steep = 0;
     int pending = 1;
     frontier[0] = 0;
     while (pending != 0) {
@@ -165,21 +199,30 @@ public final class OceanIslet {
           // this entire candidate. Water and unknown columns are never cached.
           if (answers.containsKey(p) && !answers.get(p)) return false;
           int bed = HadalOcean.seabed(climate, a, b, source);
-          if (!deepEnough(source, bed) || !oceanAt(source, climate, a, b)) return false;
+          if (!eligible(source, bed) || !oceanAt(source, climate, a, b)) return false;
           if (areaLimit > SHELF_AREA && WATERLINE - bed < DEEP_DROP) {
             areaLimit = SHELF_AREA;
             if (size > areaLimit) return false;
           }
+          // A single shallow point switches the entire component to the
+          // stricter height and rim tests, including columns visited earlier.
+          shelf |= WATERLINE - bed < OLD_DROP;
+          if (shelf && highest > SHELF_TOP) return false;
           int h = top(generator, random, a, b, source.blended);
-          if (h < WATERLINE) continue;
+          if (h < WATERLINE) {
+            rim++;
+            if (WATERLINE - bed >= STEEP_DROP) steep++;
+            continue;
+          }
+          highest = Math.max(highest, h);
           // Bound the work by connected area, not the bounding box. A narrow
           // islet may cross several chunks yet expose a very small grass cap.
-          if (h > maxTop(source) || size >= areaLimit) return false;
+          if (h > (shelf ? SHELF_TOP : maxTop(source)) || size >= areaLimit) return false;
           frontier[pending++] = size;
           land[size++] = p;
         }
     }
-    return true;
+    return !shelf || (highest <= SHELF_TOP && rim > 0 && steep * 2 >= rim);
   }
 
   static int waterline(NoiseBasedChunkGenerator generator, RandomState random, int x, int z) {

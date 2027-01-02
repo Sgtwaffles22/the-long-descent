@@ -1,8 +1,25 @@
-# Terra Profunda 7.4.1 · Local verification
+# Terra Profunda 7.4.2 · Local verification
 
 [Build instructions](GUIDE.md#building-from-source) · [Performance guide](PERFORMANCE.md)
 
-Download the JAR, the named source ZIP and `SHA256SUMS.txt` from the [7.4.1 release](https://github.com/Sgtwaffles22/terra-profunda/releases/tag/v7.4.1). Run `sha256sum -c SHA256SUMS.txt` in that directory before extracting the source. The checksums cover the two named assets. GitHub generates its own source archives separately.
+Download the JAR, the named source ZIP and `SHA256SUMS.txt` from the [7.4.2 release](https://github.com/Sgtwaffles22/terra-profunda/releases/tag/v7.4.2). Run `sha256sum -c SHA256SUMS.txt` in that directory before extracting the source. The checksums cover the two named assets. GitHub generates its own source archives separately.
+
+## Ocean shelves in 7.4.2
+
+Create a fresh Ascension world with Classic Peaks, standard ocean size, Hadal depth, Integrated Nether and numeric seed `0`. Run each Java fixture on the server thread in a disposable world. The test covers 25 finished chunks from X −464 to −385 and Z −1520 to −1441. Use a fresh world for each chunk order.
+
+- [ShelfIsletProbe](tests/ShelfIsletProbe.java) checks 6,400 positions. Call `verify(level, true, false)` for forward order and `verify(level, true, true)` for reverse order. The sample includes 234 native land columns. In 7.4.1, 205 positions were dry at Y 62. In new 7.4.2 worlds, all 234 candidates gave way to water. No solid pillars remained above the predicted floor, no gaps interrupted the water and no blocks protruded from Y 63 to 79.
+- For a compatibility check, load the 7.4.1 Ascension preset with no `shelf_islets` field and call `verify(level, false, false)`. The original 205 dry positions should remain.
+- [ShelfBoundaryProbe](tests/ShelfBoundaryProbe.java) controls seabed depth around a 202-column island. Call `verify(level)`. It checks 23 versus 24 blocks of uniform depth, 37 versus 40 steep neighbours out of 80, and a single island column with 15 versus 16 blocks of predicted depth. It checks both search directions, repeat lookups and preview decisions.
+- [ShelfPreviewProbe](tests/ShelfPreviewProbe.java) runs with Distant Horizons 3.5.0 on a dedicated server. Call `verify(level)`. Its rough height finder reported no dry positions in the 80 × 80 area and no differences on a reverse pass. This checks height queries before rendering. It does not measure frame rate or inspect an existing LOD cache.
+
+### Additional regression checks
+
+A separate 80 × 80 test area covered two islands with 1,096 and 123 native land columns over predicted depths of 20–40 blocks. Of those, 1,063 positions were dry at Y 62 in 7.4.1. No dry positions remained in new Hadal worlds with either Ascension or standard Terra Profunda. Ascension with Deep depth also had open water. With Vanilla depth, the 7.4.1 and 7.4.2 runs matched at all 6,400 positions and retained the original 1,063 dry positions.
+
+The saved 7.4.1 terrain rules preserved the waterline and ocean floor at all 6,400 positions. A mainland control kept all 5,120 original floor heights and land or water classifications. The older generation 14 check preserved its 61,440-sample fingerprint. The 27-chunk worker test matched 7.4.1 across blocks, biome cells and profile samples.
+
+The separate Large Oceans coast test matched 8,961 preview samples at three detail levels. The [deep island](tests/DeepIsletProbe.java) and [iceberg](tests/FrozenIslandTest.java) controls retained their expected 2,339 submerged columns and 4,742 ice blocks respectively.
 
 ## Server checks in 7.4.1
 
@@ -112,7 +129,7 @@ Run these Bash commands on Linux from the root of the extracted source ZIP. Use 
 ### Terrain and scheduling
 
 ```bash
-JAR=build/terra-profunda-1.21.1-7.4.1.jar
+JAR=build/terra-profunda-1.21.1-7.4.2.jar
 set -e
 mkdir -p build/checks
 javac --release 21 -proc:none -cp "$JAR" -d build/checks \

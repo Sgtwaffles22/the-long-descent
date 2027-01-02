@@ -45,7 +45,8 @@ final class AtlasScreen extends TerraScreen {
             geo,
             t.openings(),
             t.mountains(),
-            t.generation()),
+            t.generation(),
+            t.shelfIslets()),
         d.size(),
         d.integrated());
   }

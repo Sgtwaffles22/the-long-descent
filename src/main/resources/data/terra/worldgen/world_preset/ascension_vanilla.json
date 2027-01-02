@@ -20,7 +20,7 @@
             "terra:soul_catacombs",
             "terra:cinder_sea"
           ],
-          "terrain": {"generation": 15, "geology": {}, "surface_openings": 2, "mountains": {"style": "classic", "alpine": true, "living": true, "highlands": true, "erosion": true, "river_banks": true, "natural_valleys": true}},
+          "terrain": {"shelf_islets": true, "generation": 15, "geology": {}, "surface_openings": 2, "mountains": {"style": "classic", "alpine": true, "living": true, "highlands": true, "erosion": true, "river_banks": true, "natural_valleys": true}},
           "flat_oceans": true,
           "refined_terrain": true,
           "terrain_polish": true,

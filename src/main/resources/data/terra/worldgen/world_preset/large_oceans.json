@@ -21,7 +21,7 @@
             "terra:cinder_sea"
           ],
           "large_oceans": "terra:wide_seas",
-          "terrain": {"generation": 11, "geology": {}, "surface_openings": 2},
+          "terrain": {"shelf_islets": true, "generation": 11, "geology": {}, "surface_openings": 2},
           "flat_oceans": true,
           "refined_terrain": true,
           "terrain_polish": true,

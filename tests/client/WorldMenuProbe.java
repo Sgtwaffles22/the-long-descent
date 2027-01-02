@@ -188,6 +188,7 @@ public final class WorldMenuProbe {
     panel.init();
     layout(panel);
     require(mountainDefaults.generation() == 15);
+    require(mountainDefaults.shelfIslets() && terra.TerrainOptions.DEFAULT.shelfIslets());
     require(panel.result().untamed().equals(terra.Landforms.OFF));
     require(panel.children().stream().filter(b -> b instanceof Steps).count() == 4);
     var styles = (CycleButton<?>) panel.children().getFirst();
@@ -211,6 +212,12 @@ public final class WorldMenuProbe {
     var saved = terra.TerrainOptions.CODEC.encodeStart(json, chosen).getOrThrow();
     var loaded = terra.TerrainOptions.CODEC.parse(json, saved).getOrThrow();
     require(loaded.equals(chosen) && loaded.mountains().orElseThrow().equals(panel.result()));
+    require(loaded.shelfIslets());
+    var beforeShelf = saved.getAsJsonObject().deepCopy();
+    beforeShelf.remove("shelf_islets");
+    var prior = terra.TerrainOptions.CODEC.parse(json, beforeShelf).getOrThrow();
+    require(!prior.shelfIslets() && !prior.withMountains(panel.result()).shelfIslets());
+    require(terra.TerrainOptions.CODEC.encodeStart(json, prior).getOrThrow().equals(beforeShelf));
     require(
         terra.TerrainOptions.CODEC
             .parse(json, new com.google.gson.JsonObject())

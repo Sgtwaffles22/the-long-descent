@@ -235,24 +235,12 @@ abstract class HeightMixin {
         if (Math.abs(estimate - y) <= 2) y = estimate;
       }
     }
-    // Suppress a rough dry cap only when native terrain confirms that
-    // entire island will be flooded. Use a submerged height in DH's range.
+    // Require a confirmed island removal or an already submerged native
+    // shelf. Keep DH's actual underwater estimates and raised land intact.
     if (terraHorizons$generator != null
         && y >= 63
-        && y
-            <= terra.OceanIslet.maxTop((Strata) terraHorizons$generator.getBiomeSource()) + 1) {
-      var source = (Strata) terraHorizons$generator.getBiomeSource();
-      var climate = terraHorizons$state.sampler();
-      if (terra.OceanIslet.oceanAt(terraHorizons$generator, terraHorizons$state, x, z)
-          && terra.OceanIslet.remove(
-              terraHorizons$generator,
-              terraHorizons$state,
-              source,
-              x,
-              z,
-              y - 1,
-              terra.HadalOcean.seabed(climate, x, z, source))) y = 61;
-    }
+        && terra.OceanIslet.submergedPreview(
+            terraHorizons$generator, terraHorizons$state, x, z, y - 1)) y = 61;
     if (peak > 63) y = Math.max(y, peak + 1);
     table.put(x, z, y);
     return y;

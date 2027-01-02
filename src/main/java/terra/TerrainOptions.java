@@ -21,10 +21,18 @@ public record TerrainOptions(
     Geology geology,
     int openings,
     Optional<MountainOptions> mountains,
-    int generation) {
+    int generation,
+    boolean shelfIslets) {
   // The preset explicitly opts in. Older saves have no generation field.
   public static final int CURRENT = 15;
   private static final int STANDARD = 11;
+
+  // Explicit generation callers predate shelf cleanup. Fresh drafts opt in below.
+  public TerrainOptions(
+      int d, int c, int f, boolean r, int t, boolean o, boolean b, Geology g, int openings,
+      Optional<MountainOptions> mountains, int generation) {
+    this(d, c, f, r, t, o, b, g, openings, mountains, generation, false);
+  }
 
   public TerrainOptions(
       int d,
@@ -37,7 +45,8 @@ public record TerrainOptions(
       Geology g,
       int openings,
       Optional<MountainOptions> mountains) {
-    this(d, c, f, r, t, o, b, g, openings, mountains, mountains.isPresent() ? CURRENT : STANDARD);
+    this(d, c, f, r, t, o, b, g, openings, mountains,
+        mountains.isPresent() ? CURRENT : STANDARD, true);
   }
 
   public TerrainOptions(
@@ -57,7 +66,8 @@ public record TerrainOptions(
         geology,
         openings,
         Optional.ofNullable(value),
-        value != null && mountains.isEmpty() && generation == STANDARD ? CURRENT : generation);
+        value != null && mountains.isEmpty() && generation == STANDARD ? CURRENT : generation,
+        shelfIslets);
   }
 
   // The codec defaults absent settings to Off. Fresh presets opt in explicitly.
@@ -107,10 +117,13 @@ public record TerrainOptions(
                           .forGetter(TerrainOptions::mountains),
                       Codec.intRange(0, CURRENT)
                           .optionalFieldOf("generation", 0)
-                          .forGetter(TerrainOptions::generation))
+                          .forGetter(TerrainOptions::generation),
+                      Codec.BOOL
+                          .optionalFieldOf("shelf_islets", false)
+                          .forGetter(TerrainOptions::shelfIslets))
                   .apply(
                       i,
-                      (d, c, f, r, n, o, b, g, openings, mountains, generation) ->
+                      (d, c, f, r, n, o, b, g, openings, mountains, generation, shelfIslets) ->
                           new TerrainOptions(
                               d,
                               c,
@@ -122,7 +135,8 @@ public record TerrainOptions(
                               g.orElse(Geology.LEGACY),
                               openings,
                               mountains,
-                              generation)));
+                              generation,
+                              shelfIslets)));
 
   public TerrainOptions {
     if (generation < 0

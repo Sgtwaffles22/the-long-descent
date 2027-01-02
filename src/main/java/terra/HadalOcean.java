@@ -354,14 +354,16 @@ public final class HadalOcean {
                 && old >= 0
                 && ((old >= waterline && OceanIslet.deepEnough(source, y))
                     // An iceberg raises the solid heightmap even in shelf water.
-                    // The 48-block depth test applies only to isolated dry land.
+                    // Check floating ice independently of the dry island rule.
                     || (old > y
                         && c.getBlockState(pos.set(x0 + x, old, z0 + z))
                             .is(net.minecraft.tags.BlockTags.ICE))
                     || (old >= waterline
                         && c.getBlockState(pos.set(x0 + x, waterline, z0 + z))
                             .is(net.minecraft.tags.BlockTags.ICE)));
-        if (checkCap) {
+        // Only a confirmed isolated island can change a previously protected
+        // shallow column. Rejected overhangs must keep their original support.
+        if (checkCap || (old >= waterline && OceanIslet.shelfCandidate(source, y))) {
           int limit = iceCeiling(c, pos, x0 + x, z0 + z);
           // Ice on dry land can raise the heightmap above the native cap. Keep
           // the ice and test the land underneath, as in the seeded survey.
@@ -372,7 +374,8 @@ public final class HadalOcean {
                     .is(net.minecraft.tags.BlockTags.ICE)) cap--;
           }
           boolean overhang = limit == waterline && cap > waterline
-              && cap <= OceanIslet.maxTop(source) && OceanIslet.extendedSurvey(source)
+              && cap <= OceanIslet.maxTop(source)
+              && (OceanIslet.extendedSurvey(source) || OceanIslet.shelves(source))
               && bareOverhang(c, pos, x0 + x, z0 + z, cap);
           if ((limit == Integer.MIN_VALUE || overhang)
               && cap >= waterline
@@ -385,7 +388,7 @@ public final class HadalOcean {
                   (h == waterline ? WATER : AIR).defaultBlockState(),
                   false);
             beds[i] = y;
-          } else if (limit > y) {
+          } else if (checkCap && limit > y) {
             beds[i] = y;
             ceilings[i] = limit;
             lowestCeiling = Math.min(lowestCeiling, limit);

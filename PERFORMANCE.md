@@ -1,10 +1,16 @@
-# Terra Profunda 7.4.1 · Performance
+# Terra Profunda 7.4.2 · Performance
 
 [Player guide](GUIDE.md) · [Run the checks](VERIFICATION.md#automated-checks) · [Report an issue](https://github.com/Sgtwaffles22/terra-profunda/issues)
 
 For a long view with less work near spawn, keep your preferred Distant Horizons (DH) distance, start with **Detail radius 25%** and leave **Adaptive work** on. At 256 chunks, that allows detailed generation out to 64 chunks after startup. Surface previews can still extend to the full 256.
 
 Fresh Ascension worlds use 175 vertical sections per chunk. The standard Terra Profunda preset uses 147. It keeps the native Overworld noise span and adds rock above the existing surface only where the range rises above it. High mountain chunks require more block work than lowlands. Compare like-for-like routes and allow for initial generation on arrival.
+
+## Ocean shelf survey in 7.4.2
+
+The survey reads seeded heights near sea level without requesting adjacent chunks. It counts each wet border column once and stops when it finds land outside the ocean biome, shallow ground, a high point or an oversized patch. Shelf decisions use the existing worker caches. The shelf limit is 2,048 connected land columns and the prior deep-water limit is unchanged.
+
+Distant Horizons can overestimate dry land at the waterline. For eligible ocean samples the preview checks the native height before showing a low island. This leaves the distance, worker budget, underwater detail and ordinary submerged height estimates alone. [Verification](VERIFICATION.md#ocean-shelves-in-742)
 
 ## Dedicated servers in 7.4.1
 

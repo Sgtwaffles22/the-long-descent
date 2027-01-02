@@ -1,4 +1,4 @@
-# Terra Profunda 7.4.1 · Player guide
+# Terra Profunda 7.4.2 · Player guide
 
 [World settings](#creating-a-world) · [Server presets](#server-presets) · [Client settings](#in-game) · [Build from source](#building-from-source)
 
@@ -10,7 +10,7 @@ Terra Profunda embeds the Terra Core utilities and provides the `terra.api.v1` w
 
 Use **Minecraft Java Edition 1.21.1**, **Java 21** and **NeoForge 21.1.x**. The release was tested with NeoForge 21.1.269.
 
-1. Close the game and place `terra-profunda-1.21.1-7.4.1.jar` in the instance’s `mods` folder. For multiplayer, install the same JAR on the server and every client.
+1. Close the game and place `terra-profunda-1.21.1-7.4.2.jar` in the instance’s `mods` folder. For multiplayer, install the same JAR on the server and every client.
 2. Launch the NeoForge profile and look for **Terra Profunda** in **Mods**. The internal ID is `terra`.
 3. Choose **Ascension** or **Terra Profunda** when creating a world. Minecraft’s **Default** preset uses its standard height.
 
@@ -73,9 +73,14 @@ For a quick visit, use seed `-5502766999847365717` with Classic Peaks, default c
 | Standard | `/tp @s 5600 435 6480` | Y 424 |
 | Large | `/tp @s 5616 402 6496` | Y 391 |
 
-### Deep ocean islands
+### Ocean islands
 
-In new Ascension worlds, low islands up to 8,192 columns can give way to open water when the whole patch and its surrounding rim are in ocean biomes with at least 254 blocks of predicted depth. The height ceiling stays at Y 76. On shallower shelves the previous 2,048-column limit still applies. This works with either ocean size. Existing worlds keep their saved terrain rules.
+New worlds with **Deep** or **Hadal** depth check low islands in both Terra Profunda and Ascension. The rule works with standard and larger oceans. Vanilla depth keeps Minecraft’s seabed.
+
+- **On shelves**, the generator traces exposed land in all eight directions, including diagonal links across chunks. It only clears patches of at most 2,048 columns reaching no higher than Y 69. The entire patch and its water border must be in ocean biomes with at least 16 blocks of predicted depth. At least half of the distinct surrounding water columns must be 24 blocks deep or more.
+- **In deeper water**, the earlier rules still apply. When the entire area is at least 48 blocks deep, low islands up to Y 76 and 2,048 columns can give way to open water. Ascension allows up to 8,192 columns when the whole area is at least 254 blocks deep.
+
+The setting is saved as `terrain.shelf_islets` on the Overworld biome source. Worlds without this field keep their original shoreline rules even in unexplored chunks. To see the change on the same seed, create a new world.
 
 ### River tunnels
 
@@ -224,7 +229,7 @@ With both distances customized, the fade changes gradually over the last 64 bloc
 
 ## Building from source
 
-Use the 7.4.1 source archive or Git tag `v7.4.1`, Python 3 and a JDK with `javac --release 21`. Run [build.py](build.py) from the extracted project root. Set these shell variables to local paths first.
+Start with the 7.4.2 source archive or Git tag `v7.4.2`. You’ll need Python 3 and a JDK with `javac --release 21`. Run [build.py](build.py) from the extracted project root. Set these shell variables to local paths first.
 
 | Variable | Path |
 | --- | --- |
@@ -238,6 +243,6 @@ python3 build.py "$LIBS" --client "$TERRA_CLIENT" \
   --patched-client "$NEOFORGE_CLIENT" --dh "$TERRA_DH"
 ```
 
-The output is `build/terra-profunda-1.21.1-7.4.1.jar`. The build needs Distant Horizons to compile the integration. Players can run the mod without it.
+The output is `build/terra-profunda-1.21.1-7.4.2.jar`. The build needs Distant Horizons to compile the integration. Players can run the mod without it.
 
 [Verify the JAR and run the checks](VERIFICATION.md) · [Project overview](README.md)

@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="terra"
-version="7.4.1"
+version="7.4.2"
 displayName="Terra Profunda"
 logoFile="terra-profunda.png"
 displayURL="https://github.com/Sgtwaffles22/terra-profunda"

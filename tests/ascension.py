@@ -4,7 +4,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
-with ZipFile(root / 'build/terra-profunda-1.21.1-7.4.1.jar') as jar:
+with ZipFile(root / 'build/terra-profunda-1.21.1-7.4.2.jar') as jar:
     def read(path):
         return json.loads(jar.read('data/' + path + '.json'))
 
@@ -31,6 +31,8 @@ with ZipFile(root / 'build/terra-profunda-1.21.1-7.4.1.jar') as jar:
         dimension = preset['dimensions']['minecraft:overworld']
         source = dimension['generator']['biome_source']
         assert source['type'] == 'terra:strata'
+        assert source['terrain']['shelf_islets'] is True
+        assert source['blended_terrain'] and source['flat_oceans']
         assert set(source['layers']) <= {'terra:' + b for b in biomes}
         assert dimension['type'].startswith('terra:')
     for ocean in ('', '_large'):

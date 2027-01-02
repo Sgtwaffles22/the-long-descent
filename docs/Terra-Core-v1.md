@@ -1,6 +1,6 @@
 # Terra Core v1
 
-**Public API for Terra Profunda 7.4.1** · Minecraft 1.21.1 · NeoForge 21.1.269 · Java 21
+**Public API for Terra Profunda 7.4.2** · Minecraft 1.21.1 · NeoForge 21.1.269 · Java 21
 
 Terra Profunda provides the API in its own JAR under `terra.api.v1`. The mod ID stays `terra`. Players install only the mods they want. There is no extra Terra Core JAR or configuration.
 
@@ -11,7 +11,7 @@ The v1 contract first shipped with 7.1.0. Terra Core 1.0.0 also provides reusabl
 Put the Terra Profunda JAR on your compile classpath. For a Gradle project using a local copy, add this inside the dependencies block.
 
 ```groovy
-compileOnly files("libs/terra-profunda-1.21.1-7.4.1.jar")
+compileOnly files("libs/terra-profunda-1.21.1-7.4.2.jar")
 ```
 
 For local testing, put the full mod in the test instance's mods folder. Keep all provider classes out of your distributable. For a server, put matching mods on the client and server. The Bellwake and Abandoned Mines source packages use the same compile-only dependency through the TERRA_API environment variable.
